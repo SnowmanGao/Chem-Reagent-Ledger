@@ -70,6 +70,8 @@ function inspect(target) {
 
 function hover(event) {
   if (event.pointerType === 'touch') return;
+  // A closing dialog can expose a new hover target under a stationary pointer.
+  if (event.type === 'pointerover' && current && document.activeElement.matches('[data-preview-focus]')) return;
   touchPreview = false;
   inspect(event.target.closest('[data-preview]'));
 }
@@ -117,7 +119,15 @@ document.addEventListener('click', event => {
 }, true);
 document.addEventListener('scroll', () => {
   if (touchPreview) hide();
-  else if (current) inspect(document.querySelector('[data-preview]:hover'));
+  else if (current && !current.contains(document.activeElement)) {
+    inspect(document.querySelector('[data-preview]:hover'));
+  }
 }, true);
+document.addEventListener('focusin', event => {
+  if (enabled && event.target.matches('[data-preview-focus]')) inspect(event.target.closest('[data-preview]'));
+});
+document.addEventListener('focusout', event => {
+  if (event.target.matches('[data-preview-focus]') && current?.contains(event.target)) hide();
+});
 document.addEventListener('keydown', hide);
 window.addEventListener('blur', hide);

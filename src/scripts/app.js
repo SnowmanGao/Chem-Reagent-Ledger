@@ -215,7 +215,7 @@ function render() {
   $('stocks').innerHTML = batch.rows.map(row => {
     const product = products.get(row.productId);
     return `<div class="row" data-id="${row.id}" ${chemicalInfo(product)}>
-      <span class="chemical"></span>
+      <span class="chemical" tabindex="-1" data-preview-focus></span>
       <span class="cas"></span>
       ${tags(product)}
       <span class="spec"></span><span class="amount">${formatCount(row.quantity)}</span>
@@ -231,12 +231,13 @@ function render() {
   $('picker').innerHTML = state.batches.map(b => `<button data-batch="${b.id}" ${previewInfo('batch', b.name, batchInfo(b))} class="${b.id === batch.id ? 'current' : ''}">${escapeHTML(b.name)} ${b.id === batch.id ? icon('check') : ''}</button>`).join('');
   $('batchList').innerHTML = state.batches.map(b => {
     const stats = totals(b);
+    const isActive = b.id === batch.id;
     return `<div class="row" data-id="${b.id}" ${previewInfo('batch', b.name, batchInfo(b))}>
-      <span class="chemical">${escapeHTML(b.name)}${b.id === batch.id ? '<small>当前批次</small>' : ''}</span>
+      <span class="chemical">${escapeHTML(b.name)}${isActive ? '<small>当前批次</small>' : ''}</span>
       <span class="kinds">${formatCount(stats.kinds)}</span><span class="amount">${formatCount(stats.count)}</span>
       <time>${formatDate(b.updated)}</time>
       <span class="actions">
-        <button class="text-button" data-action="open">继续登记</button>
+        <button class="button${isActive ? ' primary' : ''}" data-action="open">${isActive ? '继续登记' : '开始登记'}</button>
         <button class="button" data-action="download">${icon('upload')}导出</button>
         <button class="icon-button" title="重命名" aria-label="重命名" data-action="rename">${icon('pencil')}</button>
         <button class="icon-button danger-text" title="删除批次" aria-label="删除批次" data-action="delete">${icon('trash-2')}</button>
@@ -406,7 +407,7 @@ $('searchForm').onsubmit = event => {
   if ($('suggestions').hidden) suggest();
   choose(selected);
 };
-$('createFromQuery').onclick = $('custom').onclick = () => {
+$('createFromQuery').onclick = () => {
   hideOptions();
   stockDialog();
 };
@@ -414,9 +415,11 @@ function resetQuery() {
   query.value = '';
   $('clear').hidden = true;
   hideOptions();
-  query.focus();
 }
-$('clear').onclick = resetQuery;
+$('clear').onclick = () => {
+  resetQuery();
+  query.focus();
+};
 
 function modal(title, fields, submitText, callback, danger = false) {
   hideOptions();
@@ -493,6 +496,13 @@ function stockDialog(item, row) {
   const unit = standard ? standard[2] : row ? 'other' : 'mL';
   const value = standard ? standard[1] : row?.spec || '';
   const title = row ? '编辑库存' : custom ? '创建自定义化学品' : '登记库存';
+  if (document.activeElement === query) {
+    // Restore the search on cancellation without refocusing it during a successful registration.
+    query.blur();
+    dialog.addEventListener('close', () => {
+      if (!dialog.open && document.activeElement === document.body) query.focus();
+    }, {once: true});
+  }
   modal(title, details + `
     <div class="inline">
       <label>规格<input id="spec" name="spec" maxlength="60" required value="${escapeHTML(value)}"></label>
@@ -511,6 +521,7 @@ function stockDialog(item, row) {
     const spec = specification(form.get('spec'), form.get('unit'));
     const quantity = Number(form.get('quantity'));
     let message;
+    let saved;
     save(next => {
       if (custom) {
         const index = next.customs.findIndex(c => c.id === product.id);
@@ -524,7 +535,7 @@ function stockDialog(item, row) {
       }
       next.active = form.get('target') || next.active;
       const batch = activeBatch(next);
-      const saved = putStock(batch, product.id, spec, quantity, row?.id);
+      saved = putStock(batch, product.id, spec, quantity, row?.id);
       message = (row ? '已更新' : '已登记') + ' ' + product.name + ' · ' + saved.spec + '，共 ' + saved.quantity + ' 件';
       return stockLog(batch, row ? '已更新' : '已登记', product, saved);
     });
@@ -532,7 +543,9 @@ function stockDialog(item, row) {
       if (!row) {
         showFilter(false);
         resetQuery();
-        $('stockTable').scrollTop = 0;
+        const stocked = $('stocks').querySelector(`[data-id="${CSS.escape(saved.id)}"]`);
+        stocked.scrollIntoView({block: 'nearest'});
+        stocked.querySelector('.chemical').focus({preventScroll: true});
       }
       toast(message);
     };
@@ -594,6 +607,7 @@ function openBatch(batch) {
     showFilter(false);
     $('stockTable').scrollTop = 0;
     resetQuery();
+    query.focus();
   } catch (error) { toast(error.message); }
 }
 function batchDialog(batch) {
@@ -670,10 +684,14 @@ window.addEventListener('storage', event => {
 });
 
 async function start() {
+  const progress = $('catalogProgress');
   const controls = document.querySelectorAll('main button, nav button, #toggleLog');
   controls.forEach(button => button.disabled = true);
   try {
-    const data = await loadCatalog();
+    const data = await loadCatalog((loaded, total) => {
+      progress.max = total + 1;
+      progress.value = loaded;
+    });
     catalog = data.products;
     catalogIndex = indexProducts(catalog);
     rawState = localStorage.getItem(storageKey);
@@ -692,6 +710,8 @@ async function start() {
     $('saved').textContent = '加载失败';
     $('message').textContent = '请检查本地数据和站点存储权限后刷新。' + error.message;
     console.error(error);
+  } finally {
+    progress.hidden = true;
   }
 }
 start();

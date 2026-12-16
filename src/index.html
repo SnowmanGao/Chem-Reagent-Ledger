@@ -16,7 +16,7 @@
 </head>
 <body>
   <header class="topbar">
-    <button class="brand" id="aboutTab" aria-label="关于 ReagentLedger" title="关于 ReagentLedger" aria-haspopup="dialog" aria-controls="about"><img src="assets/mark.svg" alt="" width="36" height="36">ReagentLedger</button>
+    <button class="brand" id="aboutTab" aria-label="关于 ReagentLedger" title="关于 ReagentLedger" aria-haspopup="dialog" aria-controls="about"><img src="assets/mark.svg" alt="" width="36" height="36"><span class="brand-name">Reagent<span>Ledger</span></span></button>
     <nav aria-label="主导航">
       <button id="registerTab" aria-current="page"><i data-icon="clipboard-list"></i>库存登记</button>
       <button id="batchTab"><i data-icon="boxes"></i>批次管理</button>
@@ -39,12 +39,12 @@
             <button type="button" class="icon-button" id="clear" aria-label="清空检索" hidden><i data-icon="x"></i></button>
             <button type="submit" id="confirmSearch" title="确认选择 (Enter)" aria-label="确认选择"><i data-icon="arrow-right"></i></button>
           </form>
+          <progress id="catalogProgress" aria-label="加载化学品目录"></progress>
           <div id="suggestions" hidden>
             <div id="options" role="listbox" aria-label="联想结果"></div>
             <button id="createFromQuery" type="button"></button>
           </div>
         </div>
-        <button id="custom" class="text-button"><i data-icon="plus"></i>创建自定义化学品</button>
       </div>
       <section class="card inventory">
         <div class="toolbar">

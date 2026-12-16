@@ -46,8 +46,6 @@
   #inspector { transition: none }
 }
 @media (max-width: 444px) {
-  .brand { font-size: 16px }
-  .brand img { width: 24px; height: 24px }
   .utilities .icon-button { width: 26px }
   nav button { font-size: 13px }
 }
