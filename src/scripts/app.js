@@ -32,6 +32,31 @@ function toast(text) {
   toastTimer = setTimeout(() => $('toast').hidden = true, 2800);
 }
 
+function celebrateBatch() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
+  const burst = document.createElement('div');
+  burst.className = 'batch-confetti';
+  burst.setAttribute('aria-hidden', 'true');
+  const colors = ['#6749e9', '#f3b42c', '#19a784', '#ee5686', '#4e8fec'];
+  const animations = [];
+  for (let i = 0; i < 26; i++) {
+    const particle = document.createElement('span');
+    const distance = (Math.random() - 0.5) * 300;
+    const height = 76 + Math.random() * 110;
+    const spin = (Math.random() - 0.5) * 900;
+    particle.style.backgroundColor = colors[i % colors.length];
+    burst.append(particle);
+    const animation = particle.animate([
+      {transform: 'translate(0, 0) rotate(0deg)', opacity: 1},
+      {transform: `translate(${distance * 0.55}px, ${-height}px) rotate(${spin * 0.45}deg)`, opacity: 1, offset: 0.45},
+      {transform: `translate(${distance}px, 28px) rotate(${spin}deg)`, opacity: 0}
+    ], {duration: 950 + Math.random() * 450});
+    animations.push(animation.finished);
+  }
+  document.body.append(burst);
+  Promise.allSettled(animations).then(() => burst.remove());
+}
+
 function displayText(value, query = '', field = 'name') {
   const ranges = matchRanges(value, query, field);
   function renderSegment(start, end) {
@@ -595,7 +620,7 @@ $('stocks').onclick = event => {
   }, true);
 };
 
-function openBatch(batch) {
+function openBatch(batch, {focusSearch = true} = {}) {
   try {
     if (batch.id !== state.active) {
       save(next => {
@@ -607,7 +632,7 @@ function openBatch(batch) {
     showFilter(false);
     $('stockTable').scrollTop = 0;
     resetQuery();
-    query.focus();
+    if (focusSearch) query.focus();
   } catch (error) { toast(error.message); }
 }
 function batchDialog(batch) {
@@ -626,7 +651,11 @@ function batchDialog(batch) {
       next.active = created.id;
       return '已新建批次「' + name + '」';
     });
-    if (!batch) return () => openBatch(activeBatch());
+    if (!batch) return () => {
+      openBatch(activeBatch(), {focusSearch: !matchMedia('(pointer: coarse)').matches});
+      toast('🎉 已创建批次「' + name + '」');
+      celebrateBatch();
+    };
   });
 }
 
@@ -688,10 +717,7 @@ async function start() {
   const controls = document.querySelectorAll('main button, nav button, #toggleLog');
   controls.forEach(button => button.disabled = true);
   try {
-    const data = await loadCatalog((loaded, total) => {
-      progress.max = total + 1;
-      progress.value = loaded;
-    });
+    const data = await loadCatalog();
     catalog = data.products;
     catalogIndex = indexProducts(catalog);
     rawState = localStorage.getItem(storageKey);

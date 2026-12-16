@@ -5,16 +5,11 @@ export function normalize(text) {
   return text.normalize('NFKC').toLowerCase().replace(/\s+/g, '').replace(/[‐‑–−]/g, '-');
 }
 
-export async function loadCatalog(onProgress) {
-  const entries = Object.entries(sources);
-  let loaded = 0;
-  const groups = await Promise.all(entries.map(async ([type, file]) => {
+export async function loadCatalog() {
+  const groups = await Promise.all(Object.entries(sources).map(async ([type, file]) => {
     const response = await fetch(new URL(`../data/${file}.json`, import.meta.url));
     if (!response.ok) throw new Error('无法读取 ' + file);
-    const rows = await response.json();
-    loaded++;
-    onProgress?.(loaded, entries.length);
-    return { type, rows };
+    return { type, rows: await response.json() };
   }));
   const byName = new Map();
   let count = 0;

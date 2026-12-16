@@ -69,7 +69,15 @@ input::placeholder { color: #9498ab }
 #confirmSearch { background: linear-gradient(135deg,#896dfb,#6144e8); color: #fff; width: 46px; height: 46px; flex-shrink: 0; border-radius: 50%; box-shadow: 0 3px 8px #775cff29 }
 #confirmSearch:hover { box-shadow: 0 0 0 5px #7251ff1a }
 #confirmSearch svg { width: 23px; height: 23px; stroke-width: 2.1 }
-#catalogProgress { position: absolute; top: calc(100% + 8px); left: 14%; width: 72%; height: 6px; accent-color: var(--primary) }
+#catalogProgress { position: absolute; top: calc(100% + 8px); left: 14%; width: 72%; height: 6px; overflow: hidden; border-radius: 999px; background: #dfd8ff }
+#catalogProgress::before { content: ""; display: block; width: 36%; height: 100%; border-radius: inherit; background: var(--primary); animation: catalog-loading 1.25s linear infinite }
+@keyframes catalog-loading {
+  from { transform: translateX(-100%) }
+  to { transform: translateX(278%) }
+}
+@media (prefers-reduced-motion: reduce) {
+  #catalogProgress::before { margin-inline: auto; animation: none }
+}
 #suggestions, .picker { background: white; border: 1px solid var(--border); border-radius: 16px; position: absolute; left: 0; right: 0; top: calc(100% + 9px); box-shadow: 0 16px 48px #26195622, 0 3px 8px #38256b0a; overflow: hidden }
 #options { max-height: min(calc(40 * var(--vh)),344px); overflow: auto; overscroll-behavior: contain }
 .option, #createFromQuery, .picker button { width: 100%; text-align: left; padding: 12px 18px; justify-content: flex-start; display: flex; gap: 12px; align-items: center; white-space: normal; overflow-wrap: anywhere }
@@ -117,7 +125,8 @@ mark { background: #ffe778; color: #332e1d; font-weight: inherit; border-radius:
 .columns > :last-child { padding-right: 19px }
 .row:not(.columns):hover { background: #fafaff }
 .chemical { font-weight: 600 }
-#stocks .chemical:focus { outline: 2px solid #ad9bff; outline-offset: 3px; border-radius: 3px }
+#stocks .row:has(> .chemical:focus) { outline: 2px solid #ad9bff; outline-offset: -2px; border-radius: 6px; background: #f8f7fe }
+#stocks .row:has(> .chemical:focus) > .chemical { outline: none }
 .cas { font-variant-numeric: tabular-nums; color: #60667e }
 .tags { display: flex; align-items: center; flex-wrap: wrap; gap: 5px }
 .option .tags { flex-shrink: 0; max-width: 44%; justify-content: end }
@@ -208,6 +217,9 @@ fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 18px; flex-wrap
 #fields fieldset label { display: flex; align-items: center; cursor: pointer }
 input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--primary) }
 #toast { width: max-content; pointer-events: none; position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%); background: #2d2e48; padding: 11px 20px; color: white; border-radius: 12px; z-index: 8; box-shadow: var(--shadow); max-width: calc(94 * var(--vw)); overflow-wrap: anywhere }
+.batch-confetti { position: fixed; bottom: 110px; left: 50%; pointer-events: none; z-index: 9 }
+.batch-confetti > span { position: absolute; width: 8px; height: 5px; border-radius: 1px }
+.batch-confetti > span:nth-child(3n) { width: 6px; height: 6px; border-radius: 50% }
 /* Media queries use the viewport before page zoom. */
 @media(max-height:888px) {
   .topbar { height: 59px }
