@@ -3,8 +3,8 @@ setlocal EnableExtensions DisableDelayedExpansion
 chcp 65001 >nul
 title ReagentLedger
 pushd "%~dp0" || exit /b 1
-if not exist "index.html" (
-  echo 请先解压整个 ReagentLedger 文件夹，再双击 start.bat。
+if not exist "src\index.html" (
+  echo 请先解压整个 ReagentLedger 文件夹，再双击 启动程序.bat。
   goto failed
 )
 
@@ -41,15 +41,17 @@ if not exist "%SERVER%" goto installFailed
 :serve
 echo ReagentLedger %URL%
 echo 请保留此窗口。关闭窗口或按 Ctrl+C 可停止服务。
-call "%SERVER%" . --host=%HOST% --port=%PORT% %FLAGS%
+call "%SERVER%" src --host=%HOST% --port=%PORT% %FLAGS%
 if errorlevel 1 goto failed
 :done
 popd
 exit /b 0
 
 :needNode
-echo 未找到 Node.js 或 npm。请安装 Node.js LTS 后重新双击此文件。
-echo https://nodejs.org/
+echo 未找到 Node.js 或 npm。请从官方页面下载并安装 Node.js LTS。
+echo https://nodejs.org/en/download
+if not defined FLAGS start "" "https://nodejs.org/en/download"
+echo 安装完成后，请重新双击 启动程序.bat。
 goto failed
 :busy
 echo 端口 %PORT% 已被其他程序占用或无法访问。请释放该端口后重试。

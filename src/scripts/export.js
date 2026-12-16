@@ -12,7 +12,7 @@ function loadLibrary(filename, globalName) {
   if (window[globalName]) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = './vendor/' + filename;
+    script.src = new URL(`../vendor/${filename}`, import.meta.url).href;
     script.onload = resolve;
     script.onerror = () => reject(new Error('导出组件加载失败，请重试'));
     document.head.append(script);

@@ -1,12 +1,12 @@
 @font-face {
   font-family: "Outfit";
-  src: url("vendor/Outfit.ttf") format("truetype");
+  src: url("../vendor/Outfit.ttf") format("truetype");
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: "Noto Serif SC";
-  src: url("vendor/NotoSerifSC-subset.woff2") format("woff2");
+  src: url("../vendor/NotoSerifSC-subset.woff2") format("woff2");
   font-weight: 200 900;
   font-display: swap;
 }
@@ -284,6 +284,7 @@ input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(-
 }
 @media(max-width:390px) {
   .topbar { padding-inline: 2% }
+  .topbar .brand img { display: none }
   nav { gap: 4px }
   nav button { padding-inline: 1px }
   .toolbar { padding-inline: 8px }

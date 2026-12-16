@@ -7,7 +7,7 @@ export function normalize(text) {
 
 export async function loadCatalog() {
   const groups = await Promise.all(Object.entries(sources).map(async ([type, file]) => {
-    const response = await fetch('./outputs/' + file + '.json');
+    const response = await fetch(new URL(`../data/${file}.json`, import.meta.url));
     if (!response.ok) throw new Error('无法读取 ' + file);
     return { type, rows: await response.json() };
   }));

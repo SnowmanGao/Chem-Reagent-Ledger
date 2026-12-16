@@ -6,17 +6,17 @@
   <meta name="theme-color" content="#f7f8fd">
   <meta name="description" content="在浏览器里检索化学品、登记试剂库存、管理批次并导出 Excel。">
   <title>ReagentLedger · 试剂台账</title>
-  <link rel="icon" href="mark.svg">
+  <link rel="icon" href="assets/mark.svg">
   <link rel="preload" href="vendor/Outfit.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles/styles.css">
   <script defer src="vendor/pinyin.js"></script>
-  <script type="module" src="app.js"></script>
-  <link rel="stylesheet" href="inspector.css">
-  <script type="module" src="inspector.js"></script>
+  <script type="module" src="scripts/app.js"></script>
+  <link rel="stylesheet" href="styles/inspector.css">
+  <script type="module" src="scripts/inspector.js"></script>
 </head>
 <body>
   <header class="topbar">
-    <button class="brand" id="aboutTab" aria-label="关于 ReagentLedger" title="关于 ReagentLedger" aria-haspopup="dialog" aria-controls="about"><img src="mark.svg" alt="" width="36" height="36">ReagentLedger</button>
+    <button class="brand" id="aboutTab" aria-label="关于 ReagentLedger" title="关于 ReagentLedger" aria-haspopup="dialog" aria-controls="about"><img src="assets/mark.svg" alt="" width="36" height="36">ReagentLedger</button>
     <nav aria-label="主导航">
       <button id="registerTab" aria-current="page"><i data-icon="clipboard-list"></i>库存登记</button>
       <button id="batchTab"><i data-icon="boxes"></i>批次管理</button>
@@ -29,8 +29,8 @@
   <main>
     <section id="registration" aria-label="库存登记">
       <div class="hero">
-        <img class="art left-art" alt="" src="flask.svg">
-        <img class="art right-art" alt="" src="beaker.svg">
+        <img class="art left-art" alt="" src="assets/flask.svg">
+        <img class="art right-art" alt="" src="assets/beaker.svg">
         <h1>化学品库存登记</h1>
         <div class="lookup" id="lookup">
           <form id="searchForm" autocomplete="off">
@@ -73,7 +73,7 @@
           <div id="stocks"></div>
           <div id="noMatches" class="empty" hidden>当前批次没有匹配的库存</div>
           <div class="empty" id="empty">
-            <img src="empty.svg" alt="">
+            <img src="assets/empty.svg" alt="">
             <strong>当前批次暂无库存</strong>
             <span>在上方搜索化学品，开始登记</span>
           </div>
@@ -107,7 +107,7 @@
   <dialog id="about" aria-label="关于 ReagentLedger" closedby="any">
     <form method="dialog" class="about-content">
       <button class="icon-button" aria-label="关闭"><i data-icon="x"></i></button>
-      <img src="mark.svg" alt="" width="56" height="56">
+      <img src="assets/mark.svg" alt="" width="56" height="56">
       <h2>ReagentLedger</h2>
       <p><em>作者 <span>Snowman</span><br>献给同学们</em></p>
     </form>
