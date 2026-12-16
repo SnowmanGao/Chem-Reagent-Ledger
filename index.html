@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8fd">
+  <meta name="description" content="在浏览器里检索化学品、登记试剂库存、管理批次并导出 Excel。">
+  <title>ReagentLedger · 试剂台账</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="vendor/Outfit.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="vendor/pinyin.js"></script>
+  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="inspector.css">
+  <script type="module" src="inspector.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" id="aboutTab" aria-label="关于 ReagentLedger" title="关于 ReagentLedger" aria-haspopup="dialog" aria-controls="about"><img src="mark.svg" alt="" width="36" height="36">ReagentLedger</button>
+    <nav aria-label="主导航">
+      <button id="registerTab" aria-current="page"><i data-icon="clipboard-list"></i>库存登记</button>
+      <button id="batchTab"><i data-icon="boxes"></i>批次管理</button>
+    </nav>
+    <div class="utilities">
+      <span id="saved"><span class="dot"></span>已保存至本地</span>
+      <button class="icon-button" id="help" aria-label="使用帮助" title="使用帮助"><i data-icon="circle-help"></i></button>
+    </div>
+  </header>
+  <main>
+    <section id="registration" aria-label="库存登记">
+      <div class="hero">
+        <img class="art left-art" alt="" src="flask.svg">
+        <img class="art right-art" alt="" src="beaker.svg">
+        <h1>化学品库存登记</h1>
+        <div class="lookup" id="lookup">
+          <form id="searchForm" autocomplete="off">
+            <i data-icon="search"></i>
+            <input type="text" id="query" role="combobox" aria-label="检索化学品" aria-autocomplete="list" aria-controls="options" aria-expanded="false" placeholder="输入药品名称、别名、拼音或 CAS 号" disabled>
+            <button type="button" class="icon-button" id="clear" aria-label="清空检索" hidden><i data-icon="x"></i></button>
+            <button type="submit" id="confirmSearch" title="确认选择 (Enter)" aria-label="确认选择"><i data-icon="arrow-right"></i></button>
+          </form>
+          <div id="suggestions" hidden>
+            <div id="options" role="listbox" aria-label="联想结果"></div>
+            <button id="createFromQuery" type="button"></button>
+          </div>
+        </div>
+        <button id="custom" class="text-button"><i data-icon="plus"></i>创建自定义化学品</button>
+      </div>
+      <section class="card inventory">
+        <div class="toolbar">
+          <div class="batch-title">
+            <button id="chooseBatch" aria-haspopup="true" aria-expanded="false"><i data-icon="package"></i><strong id="batchName"></strong><i data-icon="chevron-down"></i></button>
+            <div class="picker" id="picker" hidden></div>
+            <span class="counts" id="counts"></span>
+          </div>
+          <div class="actions">
+            <button id="filterButton" class="icon-button" title="筛选当前批次" aria-label="筛选当前批次" aria-expanded="false" hidden><i data-icon="list-filter"></i></button>
+            <button class="button" data-action="new"><i data-icon="plus"></i>新建批次</button>
+            <button class="button primary" id="export"><i data-icon="upload"></i>导出批次</button>
+          </div>
+        </div>
+        <div id="filterBar" hidden>
+          <i data-icon="search"></i>
+          <input id="filter" type="search" aria-label="检索当前库存" placeholder="检索当前批次的药品、CAS 号或规格" autocomplete="off">
+          <select id="filterType" aria-label="筛选分类">
+            <option value="">全部分类</option><option value="normal">普通</option>
+            <option value="drug">易制毒</option><option value="explosive">易制爆</option><option value="hazard">危化品</option>
+          </select>
+          <button class="icon-button" id="closeFilter" aria-label="结束筛选"><i data-icon="x"></i></button>
+        </div>
+        <div id="stockTable" class="table stock">
+          <div class="row columns"><span>药品名称</span><span>CAS 号</span><span>分类</span><span>规格</span><span>数量</span><span>操作</span></div>
+          <div id="stocks"></div>
+          <div id="noMatches" class="empty" hidden>当前批次没有匹配的库存</div>
+          <div class="empty" id="empty">
+            <img src="empty.svg" alt="">
+            <strong>当前批次暂无库存</strong>
+            <span>在上方搜索化学品，开始登记</span>
+          </div>
+        </div>
+      </section>
+    </section>
+    <section id="management" aria-label="批次管理" hidden>
+      <div class="page-title"><h1>批次管理</h1><button class="button primary" data-action="new"><i data-icon="plus"></i>新建批次</button></div>
+      <div class="card">
+        <div class="table batches">
+          <div class="row columns"><span>批次名称</span><span>品种数</span><span>总数量</span><span>最后更新</span><span>操作</span></div>
+          <div id="batchList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="sitefoot">
+    <span>©2026 <button type="button" id="footerAbout" aria-haspopup="dialog" aria-controls="about">Snowman</button> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></span>
+    <span class="credits">本页面由人类与 AI 共同创作</span>
+  </div>
+  <footer>
+    <button id="toggleLog" aria-expanded="false" aria-controls="logPanel">
+      <span class="latest"><span class="dot"></span><span class="ticker" aria-live="polite" aria-atomic="true"><span class="log-line"><time id="time"></time><span id="message">正在读取本地目录…</span></span></span></span>
+      <span class="log-label"><i data-icon="history"></i>操作日志<i data-icon="chevron-up"></i></span>
+    </button>
+    <section id="logPanel" aria-label="操作日志" hidden>
+      <button type="button" id="clearLogs" class="button"><i data-icon="trash-2"></i><span>清空</span></button>
+      <div id="logs"></div>
+    </section>
+  </footer>
+  <dialog id="about" aria-label="关于 ReagentLedger" closedby="any">
+    <form method="dialog" class="about-content">
+      <button class="icon-button" aria-label="关闭"><i data-icon="x"></i></button>
+      <img src="mark.svg" alt="" width="56" height="56">
+      <h2>ReagentLedger</h2>
+      <p><em>作者 <span>Snowman</span><br>献给同学们</em></p>
+    </form>
+  </dialog>
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <form id="editor" autocomplete="off">
+      <header><h2 id="dialogTitle"></h2><button class="icon-button" type="button" id="close" aria-label="关闭"><i data-icon="x"></i></button></header>
+      <div id="fields"></div>
+      <div id="error" role="alert"></div>
+      <div class="form-actions"><button class="button" type="button" id="cancel">取消</button><button class="button primary" id="submit">确认</button></div>
+    </form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

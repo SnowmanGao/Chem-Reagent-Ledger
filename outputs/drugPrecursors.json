@@ -1,0 +1,394 @@
+[
+  {
+    "name": "1-苯基-2-丙酮",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "3,4-亚甲基二氧苯基-2-丙酮",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "胡椒醛",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "黄樟素",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "黄樟油",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "异黄樟素",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "N-乙酰邻氨基苯酸",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "邻氨基苯甲酸",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "麦角酸",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "包括原料药及其单方制剂",
+    "category": 1,
+    "isPharmaceutical": true
+  },
+  {
+    "name": "麦角胺",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "包括原料药及其单方制剂",
+    "category": 1,
+    "isPharmaceutical": true
+  },
+  {
+    "name": "麦角新碱",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "包括原料药及其单方制剂",
+    "category": 1,
+    "isPharmaceutical": true
+  },
+  {
+    "name": "麻黄素、伪麻黄素、消旋麻黄素、去甲麻黄素、甲基麻黄素、麻黄浸膏、麻黄浸膏粉等麻黄素类物质",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "包括原料药及其单方制剂",
+    "category": 1,
+    "isPharmaceutical": true
+  },
+  {
+    "name": "羟亚胺",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2008年7月增补",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "邻氯苯基环戊酮",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2012年9月增补",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "1-苯基-2-溴-1-丙酮",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2014年4月增补",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "3-氧-2-苯基丁腈",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2014年4月增补",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "N-苯乙基-4-哌啶酮",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2017年11月增补",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "4-苯胺基-N-苯乙基哌啶",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2017年11月增补",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "N-甲基-1-苯基-1-氯-2-丙胺",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2017年11月增补",
+    "category": 1,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "苯乙酸",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "醋酸酐",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "三氯甲烷",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "乙醚",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "哌啶",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "溴素",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2017年11月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "1-苯基-1-丙酮",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2017年11月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "α-苯乙酰乙酸甲酯",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2021年6月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "α-乙酰乙酰苯胺",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2021年6月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "3,4-亚甲基二氧苯基-2-丙酮缩水甘油酸",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2021年6月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "3,4-亚甲基二氧苯基-2-丙酮缩水甘油酯",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2021年6月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "4-(N-苯基氨基)哌啶",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2024年9月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "1-叔丁氧羰基-4-(N-苯基氨基)哌啶",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2024年9月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "N-苯基-N-(4-哌啶基)丙酰胺",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2024年9月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "大麻二酚",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2024年9月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "2-甲基-3-苯基缩水甘油酸",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2024年9月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "2-甲基-3-苯基缩水甘油酸酯类物质",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2024年9月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "3-氧-2-苯基丁酸",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2024年9月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "3-氧-2-苯基丁酸酯类物质",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2024年9月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "2-甲基-3-[3,4-(亚甲二氧基)苯基]缩水甘油酸酯类物质",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2024年9月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "4-哌啶酮",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2025年6月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "1-叔丁氧羰基-4-哌啶酮",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2025年6月增补",
+    "category": 2,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "甲苯",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 3,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "丙酮",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 3,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "甲基乙基酮",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 3,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "高锰酸钾",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 3,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "硫酸",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 3,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "盐酸",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "",
+    "category": 3,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "苯乙腈",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2021年6月增补",
+    "category": 3,
+    "isPharmaceutical": false
+  },
+  {
+    "name": "γ-丁内酯",
+    "aliases": [],
+    "casNumbers": [],
+    "remarks": "2021年6月增补",
+    "category": 3,
+    "isPharmaceutical": false
+  }
+]

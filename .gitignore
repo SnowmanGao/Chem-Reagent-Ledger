@@ -1,0 +1,5 @@
+/.snowman/
+/node_modules/
+*-库存.zip
+.DS_Store
+Thumbs.db

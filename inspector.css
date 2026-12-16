@@ -1,0 +1,53 @@
+#inspectorToggle[aria-pressed="true"] { color: var(--primary); background: var(--hover) }
+#inspectorToggle[aria-pressed="true"] .eye-slash { display: none }
+#inspectorToggle + #help { margin-left: -8px }
+.topbar:has(#inspector) { position: relative }
+#inspector {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 16px;
+  z-index: 12;
+  pointer-events: none;
+  box-sizing: content-box;
+  width: max-content;
+  border-radius: 5px;
+  overflow: hidden;
+  transition: width .1s ease, height .1s ease;
+  background: rgba(18, 7, 24, .98);
+  border: 2px solid #23084c;
+  border-top-color: #4f16a0;
+  box-shadow: 0 0 0 2px #13091d, inset 0 0 0 1px #351069, 0 4px 10px #1c052525;
+  text-shadow: 1.5px 1.5px #080410;
+  line-height: 1.35;
+  user-select: none;
+}
+.inspector-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 13px 9px 10px;
+  width: max-content;
+  max-width: min(436px, calc(100 * var(--vw) - 36px));
+}
+#inspector svg { width: 36px; height: 36px; stroke: none; shape-rendering: crispEdges }
+#inspector[data-kind="batch"] .pixel-chemical,
+#inspector[data-kind="chemical"] .pixel-batch { display: none }
+.inspector-content > div { min-width: 0; overflow-wrap: anywhere }
+#inspector strong, #inspector em { display: block; font-size: 16px }
+#inspector strong { color: #fff; font-weight: 550 }
+#inspector em { color: #9082ff; margin-top: 2px; font-size: 14px; font-weight: 500 }
+@media (max-width: 912px) {
+  .utilities { gap: 3px }
+  #inspectorToggle + #help { margin-left: 0 }
+  #inspector { left: 9px }
+  .inspector-content { max-width: min(436px, calc(100 * var(--vw) - 22px)) }
+}
+@media (prefers-reduced-motion: reduce) {
+  #inspector { transition: none }
+}
+@media (max-width: 444px) {
+  .brand { font-size: 16px }
+  .brand img { width: 24px; height: 24px }
+  .utilities .icon-button { width: 26px }
+  nav button { font-size: 13px }
+}
