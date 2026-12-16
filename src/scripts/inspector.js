@@ -50,13 +50,15 @@ const sizeObserver = new ResizeObserver(([entry]) => {
 sizeObserver.observe(content);
 
 let current;
+let touchPreview = false;
+let pointerType;
 function hide() {
   current = null;
+  touchPreview = false;
   panel.hidden = true;
 }
 
-function inspect(element) {
-  const target = element?.closest('[data-preview]');
+function inspect(target) {
   if (!target || document.querySelector('dialog[open]')) return hide();
   if (current === target) return;
   current = target;
@@ -66,8 +68,10 @@ function inspect(element) {
   panel.hidden = false;
 }
 
-function pointer(event) {
-  if (event.pointerType !== 'touch') inspect(event.target);
+function hover(event) {
+  if (event.pointerType === 'touch') return;
+  touchPreview = false;
+  inspect(event.target.closest('[data-preview]'));
 }
 
 function setEnabled(enabled) {
@@ -75,12 +79,12 @@ function setEnabled(enabled) {
   toggle.title = (enabled ? '关闭' : '开启') + '悬浮信息卡';
   if (!enabled) {
     hide();
-    document.removeEventListener('pointerover', pointer);
-    document.removeEventListener('pointermove', pointer);
+    document.removeEventListener('pointerover', hover);
+    document.removeEventListener('pointermove', hover);
     return;
   }
-  document.addEventListener('pointerover', pointer);
-  document.addEventListener('pointermove', pointer);
+  document.addEventListener('pointerover', hover);
+  document.addEventListener('pointermove', hover);
 }
 
 let enabled = true;
@@ -95,10 +99,25 @@ toggle.onclick = () => {
     localStorage.setItem(key, String(enabled));
   } catch { /* Storage can be disabled by browser settings. */ }
 };
-document.documentElement.addEventListener('pointerleave', hide);
-document.addEventListener('pointerdown', hide);
+document.documentElement.addEventListener('pointerleave', event => {
+  if (event.pointerType !== 'touch') hide();
+});
+document.addEventListener('pointerdown', event => {
+  pointerType = event.pointerType;
+  if (pointerType !== 'touch') hide();
+});
+document.addEventListener('click', event => {
+  // Some touch browsers dispatch click as a MouseEvent without pointerType.
+  if (!enabled || !event.detail || (event.pointerType || pointerType) !== 'touch') return;
+  const target = event.target.closest('[data-preview]');
+  const action = event.target.closest('button, a, [role="option"]');
+  if (!target || target === current || (action && target.contains(action))) return hide();
+  inspect(target);
+  touchPreview = current === target;
+}, true);
 document.addEventListener('scroll', () => {
-  if (current) inspect(document.querySelector('[data-preview]:hover'));
+  if (touchPreview) hide();
+  else if (current) inspect(document.querySelector('[data-preview]:hover'));
 }, true);
 document.addEventListener('keydown', hide);
 window.addEventListener('blur', hide);
