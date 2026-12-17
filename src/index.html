@@ -10,6 +10,7 @@
   <link rel="preload" href="vendor/Outfit.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles/styles.css">
   <script defer src="vendor/pinyin.js"></script>
+  <script defer src="vendor/canvas-confetti.js"></script>
   <script type="module" src="scripts/app.js"></script>
   <link rel="stylesheet" href="styles/inspector.css">
   <script type="module" src="scripts/inspector.js"></script>
@@ -120,6 +121,7 @@
       <div class="form-actions"><button class="button" type="button" id="cancel">取消</button><button class="button primary" id="submit">确认</button></div>
     </form>
   </dialog>
+  <canvas id="batchConfetti" aria-hidden="true"></canvas>
   <div id="toast" role="status" hidden></div>
 </body>
 </html>

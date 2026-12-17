@@ -215,11 +215,13 @@ h2 { font-size: 20px }
 #error:not(:empty) { color: #c73b53; margin: 10px 0 }
 fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 18px; flex-wrap: wrap; min-width: 0 }
 #fields fieldset label { display: flex; align-items: center; cursor: pointer }
+#fields .export-options { display: grid; gap: 0 }
+#fields .export-options legend { margin-bottom: 6px; color: #656a81 }
+#fields .export-options label { display: grid; grid-template-columns: 16px 9em minmax(0, 1fr); min-height: 36px; gap: 10px }
+#fields .export-options small { color: var(--muted); font-size: 12px; font-weight: 400 }
 input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--primary) }
 #toast { width: max-content; pointer-events: none; position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%); background: #2d2e48; padding: 11px 20px; color: white; border-radius: 12px; z-index: 8; box-shadow: var(--shadow); max-width: calc(94 * var(--vw)); overflow-wrap: anywhere }
-.batch-confetti { position: fixed; bottom: 110px; left: 50%; pointer-events: none; z-index: 9 }
-.batch-confetti > span { position: absolute; width: 8px; height: 5px; border-radius: 1px }
-.batch-confetti > span:nth-child(3n) { width: 6px; height: 6px; border-radius: 50% }
+#batchConfetti { position: fixed; inset: 0; width: calc(100 * var(--vw)); height: calc(100 * var(--vh)); pointer-events: none; z-index: 7 }
 /* Media queries use the viewport before page zoom. */
 @media(max-height:888px) {
   .topbar { height: 59px }

@@ -1,12 +1,19 @@
 import {labels} from './catalog.js';
 
 const groups = [
-  ['普通', item => item.types.length === 0],
+  ['普通化学品', item => item.types.length === 0],
   ['易制毒', item => item.types.includes('drug')],
   ['易制爆', item => item.types.includes('explosive')],
   ['危化品', item => item.types.includes('hazard')],
-  ['全部', () => true]
+  ['总表', () => true]
 ];
+
+export function batchWorkbooks(batch, products) {
+  return groups.map(([title, match]) => ({
+    title,
+    rows: batch.rows.filter(row => match(products.get(row.productId)))
+  }));
+}
 
 function loadLibrary(filename, globalName) {
   if (window[globalName]) return Promise.resolve();
@@ -23,17 +30,24 @@ async function workbook(title, rows, products) {
   const book = new window.ExcelJS.Workbook();
   book.creator = 'ReagentLedger';
   const sheet = book.addWorksheet(title, {views: [{state: 'frozen', ySplit: 1}]});
-  sheet.columns = ['药品名', '规格', '数量', '是否为危化品', '危化品类型'].map((header, i) => ({
-    header, width: [42, 22, 12, 20, 24][i]
-  }));
-  sheet.autoFilter = 'A1:E' + (rows.length + 1);
+  sheet.columns = [
+    {header: '药品名', width: 42},
+    {header: 'CAS 号', width: 30},
+    {header: '规格', width: 22},
+    {header: '数量', width: 12},
+    {header: '是否为危化品', width: 20},
+    {header: '危化品类型', width: 24}
+  ];
+  sheet.autoFilter = 'A1:F' + (rows.length + 1);
   for (const row of rows) {
     const item = products.get(row.productId);
     const hazard = item.types.includes('hazard');
     const special = item.types.filter(type => type !== 'hazard').map(type => labels[type]);
     const type = special.join('/') || (hazard ? '普通' : '-');
-    const record = sheet.addRow([item.name, row.spec, row.quantity, hazard ? '是' : '否', type]);
-    record.height = Math.max(30, 20 * Math.ceil(item.name.length / 18), 20 * Math.ceil(row.spec.length / 10));
+    const cas = item.casNumbers.join(' / ');
+    const record = sheet.addRow([item.name, cas, row.spec, row.quantity, hazard ? '是' : '否', type]);
+    record.height = Math.max(30, 20 * Math.ceil(item.name.length / 18),
+      20 * Math.ceil(cas.length / 20), 20 * Math.ceil(row.spec.length / 10));
   }
   sheet.getRow(1).height = 33;
   sheet.eachRow((row, i) => {
@@ -47,18 +61,20 @@ async function workbook(title, rows, products) {
   return new Uint8Array(await book.xlsx.writeBuffer());
 }
 
-export async function downloadBatch(batch, products) {
-  await Promise.all([loadLibrary('exceljs.js', 'ExcelJS'), loadLibrary('fflate.js', 'fflate')]);
+export async function downloadBatch(batchName, products, workbooks) {
+  const zip = workbooks.length > 1;
+  await Promise.all([loadLibrary('exceljs.js', 'ExcelJS'), zip && loadLibrary('fflate.js', 'fflate')]);
   const files = {};
-  for (const [title, match] of groups) {
-    const rows = batch.rows.filter(row => match(products.get(row.productId)));
+  for (const {title, rows} of workbooks) {
     files[title + '.xlsx'] = await workbook(title, rows, products);
   }
-  const bytes = window.fflate.zipSync(files, {level: 0});
-  const url = URL.createObjectURL(new Blob([bytes], {type: 'application/zip'}));
+  const filename = zip ? '库存.zip' : workbooks[0].title + '.xlsx';
+  const bytes = zip ? window.fflate.zipSync(files, {level: 0}) : files[filename];
+  const type = zip ? 'application/zip' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const url = URL.createObjectURL(new Blob([bytes], {type}));
   const link = document.createElement('a');
   link.href = url;
-  link.download = batch.name.replace(/[\\/:*?"<>|]/g, '_') + '-库存.zip';
+  link.download = batchName.replace(/[\\/:*?"<>|]/g, '_') + '-' + filename;
   document.body.append(link);
   link.click();
   link.remove();

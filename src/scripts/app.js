@@ -1,6 +1,6 @@
 import {indexProducts, labels, loadCatalog, matchRanges, normalize, search} from './catalog.js';
 import {emptyInventory, makeBatch, putStock, specification, storageKey, totals, uid, units} from './inventory.js';
-import {downloadBatch} from './export.js';
+import {batchWorkbooks, downloadBatch} from './export.js';
 
 const $ = id => document.getElementById(id);
 const query = $('query');
@@ -24,6 +24,7 @@ let searchIndex;
 let ready = false;
 let statusMessage;
 let toastTimer;
+let batchConfetti;
 
 function toast(text) {
   $('toast').textContent = text;
@@ -33,28 +34,17 @@ function toast(text) {
 }
 
 function celebrateBatch() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate) return;
-  const burst = document.createElement('div');
-  burst.className = 'batch-confetti';
-  burst.setAttribute('aria-hidden', 'true');
-  const colors = ['#6749e9', '#f3b42c', '#19a784', '#ee5686', '#4e8fec'];
-  const animations = [];
-  for (let i = 0; i < 26; i++) {
-    const particle = document.createElement('span');
-    const distance = (Math.random() - 0.5) * 300;
-    const height = 76 + Math.random() * 110;
-    const spin = (Math.random() - 0.5) * 900;
-    particle.style.backgroundColor = colors[i % colors.length];
-    burst.append(particle);
-    const animation = particle.animate([
-      {transform: 'translate(0, 0) rotate(0deg)', opacity: 1},
-      {transform: `translate(${distance * 0.55}px, ${-height}px) rotate(${spin * 0.45}deg)`, opacity: 1, offset: 0.45},
-      {transform: `translate(${distance}px, 28px) rotate(${spin}deg)`, opacity: 0}
-    ], {duration: 950 + Math.random() * 450});
-    animations.push(animation.finished);
-  }
-  document.body.append(burst);
-  Promise.allSettled(animations).then(() => burst.remove());
+  if (!window.confetti || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  batchConfetti ??= window.confetti.create($('batchConfetti'), {resize: true, useWorker: true});
+  const options = {
+    particleCount: 70,
+    spread: 78,
+    startVelocity: 70,
+    ticks: 150,
+    colors: ['#6749e9', '#f3b42c', '#19a784', '#ee5686', '#4e8fec']
+  };
+  batchConfetti({...options, angle: 58, origin: {x: 0.02, y: 0.79}});
+  batchConfetti({...options, angle: 122, origin: {x: 0.98, y: 0.79}});
 }
 
 function displayText(value, query = '', field = 'name') {
@@ -479,7 +469,7 @@ $('help').onclick = () => modal('使用帮助', `
   <p><b>检索与登记</b><br>按 / 聚焦搜索。可输入名称、别名、全拼、拼音首字母或 CAS 号。用 ↑ ↓ 选择，Tab 补全，回车登记。</p>
   <p><b>悬浮信息卡</b><br>电脑上将鼠标移到条目上。手机上轻点库存里的药品名称、批次管理里的批次名称或日志标签，再点一下即可关闭。</p>
   <p><b>合并与补录</b><br>同批次、同一药品的等量规格自动累加。编辑数量时填写新的总数。编辑自定义药品资料会同步到所有批次。</p>
-  <p><b>批次与导出</b><br>库存保存在当前浏览器的本站点下。ZIP 包含五份 Excel。普通表收录未标记任何目录的药品，各目录独立归类，全部表每项规格出现一次。</p>
+  <p><b>批次与导出</b><br>库存保存在当前浏览器的本站点下。导出默认全选，选一份直接下载 Excel，选多份下载 ZIP。普通化学品表收录未标记任何目录的药品，各目录独立归类，总表中每项规格出现一次。</p>
   <p><b>分类依据</b><br>目录来自易制毒（2025）、易制爆（2017）及危化品（2015 版，2026 调整）。请选择符合名称、浓度和形态的条目，自定义记录按勾选分类。</p>`, '知道了');
 
 function customFields(product) {
@@ -561,7 +551,7 @@ function stockDialog(item, row) {
       next.active = form.get('target') || next.active;
       const batch = activeBatch(next);
       saved = putStock(batch, product.id, spec, quantity, row?.id);
-      message = (row ? '已更新' : '已登记') + ' ' + product.name + ' · ' + saved.spec + '，共 ' + saved.quantity + ' 件';
+      message = (row ? '已更新' : '已登记') + product.name + '，' + compactSpec(saved.spec) + '，共' + saved.quantity + '件';
       return stockLog(batch, row ? '已更新' : '已登记', product, saved);
     });
     return () => {
@@ -670,22 +660,44 @@ function deleteBatch(batch) {
   }, true);
 }
 
-async function exportBatch(batch, button) {
+let exporting = false;
+
+function exportDialog(batch, button) {
+  if (exporting) return toast('正在导出，请稍候');
+  const workbooks = batchWorkbooks(batch, products);
+  const options = workbooks.map(({title, rows}) =>
+    `<label><input type="checkbox" name="workbook" value="${title}" checked>
+      <span>${title}.xlsx</span><small>共 ${formatCount(rows.length)} 项</small></label>`
+  ).join('');
+  modal('导出批次', `<fieldset class="export-options"><legend>选择要导出的表格</legend>${options}</fieldset>`, '导出', form => {
+    const selected = form.getAll('workbook');
+    if (!selected.length) throw new Error('请至少选择一张表格');
+    return () => exportBatch(batch, button, workbooks.filter(({title}) => selected.includes(title)));
+  });
+  const fieldset = $('fields').querySelector('.export-options');
+  fieldset.querySelector('input').focus();
+  fieldset.onchange = () => $('error').textContent = '';
+}
+
+async function exportBatch(batch, button, workbooks) {
+  exporting = true;
   const html = button.innerHTML;
   button.disabled = true;
   button.textContent = '正在导出…';
   try {
-    await downloadBatch(batch, products);
-    toast('已生成 5 份 Excel 文件');
-    save(() => '已导出批次「' + batch.name + '」 · 5 份 Excel');
+    await downloadBatch(batch.name, products, workbooks);
+    const result = workbooks.length + ' 份 Excel';
+    toast('已生成 ' + result + ' 文件');
+    save(() => '已导出批次「' + batch.name + '」 · ' + result);
   } catch (error) {
     toast('导出提示：' + error.message);
   } finally {
+    exporting = false;
     button.disabled = false;
     button.innerHTML = html;
   }
 }
-$('export').onclick = event => exportBatch(activeBatch(), event.currentTarget);
+$('export').onclick = event => exportDialog(activeBatch(), event.currentTarget);
 $('picker').onclick = event => {
   const id = event.target.closest('button')?.dataset.batch;
   if (id) openBatch(state.batches.find(b => b.id === id));
@@ -700,7 +712,7 @@ $('batchList').onclick = event => {
     case 'open': openBatch(batch); break;
     case 'rename': batchDialog(batch); break;
     case 'delete': deleteBatch(batch); break;
-    case 'download': exportBatch(batch, button); break;
+    case 'download': exportDialog(batch, button); break;
   }
 };
 
